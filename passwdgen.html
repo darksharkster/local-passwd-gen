@@ -1,0 +1,147 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strong Password Generator</title>
+<style>
+    * { box-sizing: border-box; }
+  body { font-family: -apple-system, system-ui, sans-serif; background: #0f172a; color: #e2e8f0; display: flex; justify-content: center; padding: 24px 12px; margin: 0; }
+  .card { width: 100%; max-width: 520px; background: #1e293b; border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { color: #94a3b8; margin: 0 0 20px; font-size: 14px; }
+  .controls { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  label { font-size: 13px; color: #cbd5e1; display: flex; align-items: center; gap: 6px; }
+  select, input[type="number"] { background: #0f172a; color: white; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+  input[type="number"] { width: 70px; }
+  input[type="checkbox"] { accent-color: #22c55e; width: 16px; height: 16px; }
+  button.generate { width: 100%; background: #22c55e; color: #052e16; border: 0; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 16px; cursor: pointer; margin-bottom: 16px; }
+  button.generate:hover { background: #4ade80; }
+  .pw-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .pw { flex: 1; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-family: ui-monospace, monospace; font-size: 15px; word-break: break-all; min-height: 46px; display: flex; align-items: center; }
+  .copy { background: #334155; color: white; border: 0; border-radius: 10px; padding: 0 14px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+  .copy:hover { background: #475569; }
+  .strength { font-size: 12px; color: #94a3b8; margin-top: -6px; margin-bottom: 14px; }
+  .strength b { color: #22c55e; }
+  .note { font-size: 12px; color: #64748b; line-height: 1.5; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🔐 Strong Password Generator</h1>
+  <p class="sub">Generated on your device — nothing is sent anywhere.</p>
+
+
+  <div class="controls">
+    <label>Length: <input type="number" id="length" value="20" min="12" max="64"></label>
+    <label><input type="checkbox" id="upper" checked> A-Z</label>
+    <label><input type="checkbox" id="lower" checked> a-z</label>
+    <label><input type="checkbox" id="numbers" checked> 0-9</label>
+    <label><input type="checkbox" id="symbols" checked> Symbols</label>
+    <label><input type="checkbox" id="noAmbiguous" checked> Avoid 0/O, 1/l/I</label>
+  </div>
+
+
+  <button class="generate" onclick="generateAll()">Generate 3 Passwords ↻</button>
+
+
+  <div id="results"></div>
+
+
+  <p class="note">Tip: Use a different password for every site, and save them in a password manager. Length matters more than complexity — 20+ characters is a good target.</p>
+</div>
+
+
+<script>
+function getCharset() {
+  let upper = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // no I, O if ambiguous removed
+  let lower = "abcdefghijkmnopqrstuvwxyz"; // no l
+  let numbers = "23456789"; // no 0, 1
+  let symbols = "!@#$%^&*()-_=+[]{};:,.<>?";
+
+
+  if (!document.getElementById('noAmbiguous').checked) {
+    upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    lower = "abcdefghijklmnopqrstuvwxyz";
+    numbers = "0123456789";
+  }
+  let charset = "";
+  if (document.getElementById('upper').checked) charset += upper;
+  if (document.getElementById('lower').checked) charset += lower;
+  if (document.getElementById('numbers').checked) charset += numbers;
+  if (document.getElementById('symbols').checked) charset += symbols;
+  return charset;
+}
+
+
+function randomPassword(length, charset) {
+  // Use crypto API — not Math.random()
+  const array = new Uint32Array(length);
+  crypto.getRandomValues(array);
+  let pw = "";
+  for (let i = 0; i < length; i++) {
+    pw += charset[array[i] % charset.length];
+  }
+  return pw;
+}
+
+
+function estimateStrength(pw, charsetSize) {
+  // entropy = length * log2(charset)
+  const entropy = Math.round(pw.length * Math.log2(charsetSize || 70));
+  let label = "Weak";
+  if (entropy >= 120) label = "Excellent";
+  else if (entropy >= 90) label = "Very Strong";
+  else if (entropy >= 70) label = "Strong";
+  else if (entropy >= 50) label = "Okay";
+  return `~${entropy} bits entropy — <b>${label}</b>`;
+}
+
+
+function generateAll() {
+  const length = Math.min(64, Math.max(8, parseInt(document.getElementById('length').value) || 20));
+  document.getElementById('length').value = length;
+  const charset = getCharset();
+  if (!charset) { alert("Pick at least one character type!"); return; }
+
+
+  const results = document.getElementById('results');
+  results.innerHTML = "";
+  for (let i = 0; i < 3; i++) {
+    const pw = randomPassword(length, charset);
+    const row = document.createElement('div');
+    row.innerHTML = `
+      <div class="pw-row">
+        <div class="pw" id="pw-${i}">${pw}</div>
+        <button class="copy" onclick="copyPw(${i}, this)">Copy</button>
+      </div>
+      <div class="strength">${estimateStrength(pw, charset.length)}</div>
+    `;
+    results.appendChild(row);
+  }
+}
+
+
+async function copyPw(i, btn) {
+  const text = document.getElementById(`pw-${i}`).textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = "Copied ✓";
+    setTimeout(() => btn.textContent = "Copy", 1500);
+  } catch(e) {
+    // Fallback for older browsers / file://
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = "Copied ✓";
+    setTimeout(() => btn.textContent = "Copy", 1500);
+  }
+}
+
+
+// Generate on load
+generateAll();
+</script>
+</body>
+</html>
