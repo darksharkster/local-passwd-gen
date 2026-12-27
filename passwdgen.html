@@ -61,7 +61,7 @@
 
   <div class="toolbar">
     <button id="toggleAllBtn" onclick="toggleAll()" title="Show / hide all passwords">👁️ Show All</button>
-    <button onclick="copyAll()" title="Copy all 6 to clipboard">📋 Copy All 6</button>
+    <button id="copyAllBtn" onclick="copyAll()" title="Copy all 6 to clipboard">📋 Copy All</button>
   </div>
 
   <h2>Random Passwords</h2>
@@ -92,6 +92,11 @@ const PASSPHRASE_WORDS = {
 
 const PASSWORD_COUNT = 3;
 const PASSPHRASE_COUNT = 3;
+
+const COUNT = PASSWORD_COUNT + PASSPHRASE_COUNT;
+
+document.getElementById('copyAllBtn').textContent = `📋 Copy All ${COUNT}`;
+document.getElementById('copyAllBtn').title = `Copy all ${COUNT} to clipboard`;
 // ============================================================
 
 
