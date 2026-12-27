@@ -165,13 +165,17 @@ function randomPassphrase() {
   return phrase;
 }
 
+function strengthLabel(bits) {
+  if (bits >= 120) return "Excellent";
+  if (bits >= 90) return "Very Strong";
+  if (bits >= 70) return "Strong";
+  if (bits >= 50) return "Okay";
+  return "Weak";
+}
+
 function estimateStrength(pw, charsetSize) {
   const entropy = Math.round(pw.length * Math.log2(charsetSize || 70));
-  let label = "Weak";
-  if (entropy >= 120) label = "Excellent";
-  else if (entropy >= 90) label = "Very Strong";
-  else if (entropy >= 70) label = "Strong";
-  else if (entropy >= 50) label = "Okay";
+  let label = strengthLabel(entropy);
   return `~${entropy} bits entropy — <b>${label}</b>`;
 }
 
@@ -179,10 +183,7 @@ function estimatePassphraseStrength(wordCount) {
   const base = Math.round(wordCount * Math.log2(WORDS.length));
   const addNum = document.getElementById('addNumber').checked;
   const total = base + (addNum ? 7 : 0);
-  let label = "Okay";
-  if (total >= 60) label = "Excellent";
-  else if (total >= 45) label = "Very Strong";
-  else if (total >= 35) label = "Strong";
+  let label = strengthLabel(total);
   return `${wordCount} words from ${WORDS.length}-word list${addNum ? " + 2-digit number" : ""} — ~${total} bits — <b>${label}</b>`;
 }
 
