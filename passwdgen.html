@@ -141,7 +141,8 @@ function randomPassword(length, charset) {
   const array = new Uint32Array(length);
   crypto.getRandomValues(array);
   let pw = "";
-  for (let i = 0; i < length; i++) pw += charset[array[i] % charset.length];
+  for (let i = 0; i < length; i++)
+    pw += charset[getRandomIndex(charset.length)];
   return pw;
 }
 
