@@ -90,7 +90,7 @@ const PASSPHRASE_WORDS = {
   DEFAULT: 6
 };
 
-const PASSWORD_COUNT = 3;
+const PASSWORD_COUNT = 4;
 const PASSPHRASE_COUNT = 3;
 
 const COUNT = PASSWORD_COUNT + PASSPHRASE_COUNT;
@@ -313,7 +313,7 @@ async function copyText(id, btn) {
 async function copyAll() {
   const all = [...document.querySelectorAll('.pw')].map(el => el.dataset.value).join('\n');
   try { await navigator.clipboard.writeText(all); } catch(e) {}
-  alert("All 6 copied to clipboard");
+  alert(`All ${COUNT} copied to clipboard`);
 }
 
 generateAll();
