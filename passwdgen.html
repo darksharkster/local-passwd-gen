@@ -194,25 +194,31 @@ function estimatePassphraseStrength(wordCount) {
 }
 
 function generateAll() {
+  // passwords and passhrases are independent
+
+  // populate passwords if there are character sets to use
   const length = Math.min(
     PASSWORD_LENGTH.MAX,
     Math.max(PASSWORD_LENGTH.MIN, parseInt(lengthInput.value) || PASSWORD_LENGTH.DEFAULT)
   );
   lengthInput.value = length;
   const charset = getCharset();
-  if (!charset) { alert("Pick at least one character type!"); return; }
 
-  // Reset to hidden on every regenerate for safety
   showAll = false;
   updateToggleBtn();
 
   const results = document.getElementById('results');
-  results.innerHTML = "";
-  for (let i = 0; i < PASSWORD_COUNT; i++) {
-    const pw = randomPassword(length, charset);
-    results.appendChild(makeRow(`pw-${i}`, pw, estimateStrength(pw, charset.length), false));
+  if (charset) {
+    results.innerHTML = "";
+    for (let i = 0; i < PASSWORD_COUNT; i++) {
+        const pw = randomPassword(length, charset);
+        results.appendChild(makeRow(`pw-${i}`, pw, estimateStrength(pw, charset.length), false));
+    }
+  } else {
+        results.innerHTML = '<p class="note">Pick at least one character type to generate passwords.</p>';
   }
 
+  // populate passphrases
   const wordCount = Math.min(
     PASSPHRASE_WORDS.MAX,
     Math.max(PASSPHRASE_WORDS.MIN, parseInt(wordCountInput.value) || PASSPHRASE_WORDS.DEFAULT)
