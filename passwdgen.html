@@ -303,7 +303,8 @@ async function copyText(id, btn) {
   } catch(e) {
     const ta = document.createElement('textarea');
     ta.value = text; document.body.appendChild(ta);
-    ta.select(); document.execCommand('copy');
+    ta.select();
+    document.execCommand('copy');
     document.body.removeChild(ta);
   }
   btn.textContent = "Copied ✓";
@@ -312,8 +313,12 @@ async function copyText(id, btn) {
 
 async function copyAll() {
   const all = [...document.querySelectorAll('.pw')].map(el => el.dataset.value).join('\n');
-  try { await navigator.clipboard.writeText(all); } catch(e) {}
-  alert(`All ${COUNT} copied to clipboard`);
+  try {
+    await navigator.clipboard.writeText(all);
+    alert(`All ${COUNT} copied to clipboard`);
+  } catch(e) {
+    alert(`Failed to copy to clipboard: ${e.message}`);
+  }
 }
 
 generateAll();
